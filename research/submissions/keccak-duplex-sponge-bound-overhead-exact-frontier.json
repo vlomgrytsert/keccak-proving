@@ -1,0 +1,48 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Target selection after credited-ledger, bricks novelty-index and open/closed PR deduplication, statement design, Lean proof and submission text by the contributor's agent (Muse Spark, Meta AI).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xF7BfAEcfFAF7414236231a2701Df8c192311900A"
+  },
+  "claim": "Selected theorem DuplexOverhead.result, over the pinned EthLib declarations EthLib.Cryptography.Sponge.duplexIndiffBound and spongeIndiffBound (EthLib@212d502f), for every state count cardS, capacity count cardC and cost N with cardS,cardC positive. Six exact components: (1) the duplex bound is zero iff N=0; (2) it equals the sponge bound iff N=0, so duplexing always costs a strictly positive overhead at positive cost; (3) at cost at least one the sponge bound is strictly below the duplex bound, which is strictly below twice the sponge bound; (4) twice the duplex bound is at most three times the sponge bound iff N<=1 or 2*cardS<=cardC, an exact factor-three-halves overhead threshold; (5) the one-step cost increment of the duplex bound is exactly N/cardS + (4N+3)/cardC; (6) at cost at least one, the duplex capacity-side term (2N^2+N)/cardC is at most the state-switching term choose(N,2)/cardS iff 2*cardS*(2N+1) <= cardC*(N-1), the exact dominance threshold between the two error sources. In particular at Keccak-256 parameters cardS=2^1600, cardC=2^512 the factor-three-halves bound fails at every cost N>=2, since 2*cardS>cardC.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-duplex-sponge-bound-overhead-exact-frontier.json",
+    "kind": "formal",
+    "reproduce": "At pinned EthLib@212d502f root: flock state/lean.lock lake env lean --trust=0 -DwarningAsError=true on bundle imports plus namespace B_test wrapper plus artifact source; theorem DuplexOverhead.result, no sorry/native_decide/bv_decide/decide, axioms exactly propext/Classical.choice/Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "This classifies the two pinned EthLib bound expressions themselves; it does not reprove indifferentiability, does not improve either bound, and makes no claim that the bounds are tight for the actual duplex construction. Parameters cardS and cardC are general positive counts; the Keccak-256 consequence is the specialization noted in the claim. Costs are the pinned bound's cost parameter N, not a per-call duplexing count.",
+  "novelty": "Checked 2026-12-27, three gates. GitHub fresh search on keccak-proving: 'duplexIndiffBound' 5 results, all Keccak-256-parameter simplified/query-budget frontiers (#2618 nontrivial and 2^-128/2^-256 query thresholds, #3478/#3323/#3148 simplified N^2/2^510 bound, #3607 triangular verifier bound); 'spongeIndiffBound duplex overhead' 0 results; 'duplex indifferentiability bound exact frontier' 14 results including multi-instance allocation #4208 and the generic-vs-Bertoni gap #2863, none stating the duplex-versus-sponge overhead factor threshold, the exact one-step increment, or the capacity-versus-state dominance threshold at general cardS/cardC. Bricks novelty index: nearest cards are #2618 (Keccak-parameter query budget) and #1656 (bound at most 2^-128), different statements. This submission prices the duplexing overhead itself against the sponge bound, at general parameters, with iff thresholds.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Sponge.duplexIndiffBound and spongeIndiffBound (pinned EthLib@212d502f)",
+      "relationship": "Upstream defines both bounds and proves the duplex indifferentiability theorems; it states no comparison between the two bounds, no overhead factor threshold, no increment formula and no dominance threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2618",
+      "relationship": "Closed exact query-budget frontier of duplexIndiffBound at Keccak-256 parameters (nontrivial, 2^-128 and 2^-256 query iff thresholds). That fixes cardS=2^1600, cardC=2^512 and prices absolute security levels; here the duplex bound is compared with the sponge bound at general parameters."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2863",
+      "relationship": "Closed gap between the generic sponge bound and the Bertoni closed form at Keccak-256/512 parameters. That compares spongeIndiffBound with spongeBound; here duplexIndiffBound is compared with spongeIndiffBound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3607",
+      "relationship": "Closed triangular frontier for a duplex verifier bound (sponge bound plus N(N+1)/(2|C|)). A different verifier-side quantity; the pinned duplexIndiffBound adds N^2/cardC and its overhead factor is classified here."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Writing A=choose(N,2)/cardS for the state-switching term, B=(N^2+N)/cardC for the sponge capacity term and E=N^2/cardC for the duplexing surcharge, the duplex bound is A+B+E and the sponge bound is A+B. The factor-three-halves comparison reduces to 2E-A-B = N(N-1)(1/cardC-1/(2cardS)), whose sign is exactly the stated threshold; the dominance comparison cross-multiplies to 2*cardS*(2N+1) <= cardC*(N-1); the increment is the difference of the quadratic terms. All steps are exact ENNReal comparisons via finite toReal values, no approximation.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Keccak sponge/duplex indifferentiability: exact overhead of duplexing over the sponge bound",
+  "schema_version": 3,
+  "title": "Exact duplexing overhead frontier for EthLib sponge indifferentiability bounds: factor three-halves threshold (formal)"
+}
