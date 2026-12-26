@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact mask-identification query frontier of Keccak chi components: five queries and a parity obstruction (formal)",
+  "claim": "Selected theorem ChiMaskQuery.result, anchored to the pinned EthLib chi lane equation (chi S).a0 = S.a0 ^^^ (~~~S.a1 &&& S.a2) (EthLib.Cryptography.Hash.Keccak, EthLib@212d502f). For one chi row x in (Fin 5 -> ZMod 2), row x i = x i + (1 + x (i+1)) * x (i+2), an unknown output mask m is probed by membership queries ans m x = sum_i m i * row x i; a query set Q separates masks when equal answers on Q force equal masks. The root statement proves: separation is equivalent to the kernel condition that only the zero mask answers 0 on all of Q; every Q with card < 5 fails to separate, by counting 32 masks against at most 16 answer patterns; the explicit five-point set {e 0, e 1, e 2, e 3, e 0 + e 1} separates, so five queries are necessary and sufficient and an optimal set exists using only weight-at-most-two query points; no query set consisting only of weight-at-most-one points separates, of any size; the output parity of a row is exactly the adjacent-pair sum sum_i x (i+1) * x (i+2); and every separating set contains a query point of odd output parity. The parity obstruction is the mechanism: weight-at-most-one inputs have even row parity, so the all-ones mask is indistinguishable from the zero mask on such queries, while the adjacent-pair point e 0 + e 1 has odd parity and breaks the obstruction.",
+  "novelty": "Checked 2026-12-27, three gates. GitHub fresh search on keccak-proving: 'identify mask Keccak component queries' 0 results, 'learn chi component queries exact' 0, 'mask recovery queries chi component' 1 (the interpolation-query frontier #1543, sixteen chosen inputs to interpolate a quadratic component function, a different task: recovering a function, not identifying which mask defines it), 'membership query Keccak chi' 4 (#1543, two lookup-soundness notes, and partial-input completion #2509), 'query complexity chi component mask' 7 (randomized query complexity and sensitivity/certificate frontiers for evaluating a component, not identifying its mask). Bricks novelty-index query for mask identification returned no same card, only generic chi component mask cards. The exact five-query frontier with the weight-at-most-one parity obstruction and the odd-parity necessity for every separating set is not in the neighbours.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Hash.Keccak chi (pinned EthLib@212d502f)",
+      "relationship": "Upstream defines chi lane by lane; the a0 lane equation anchors the row formula used here. It has no mask-identification query model, separation notion, or parity obstruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1543",
+      "relationship": "Closed interpolation-query frontier for quadratic Keccak chi components: sixteen chosen inputs, adaptivity buys nothing. That recovers an unknown quadratic function by interpolation; here the unknown is which of the 32 masks defines the component, costing exactly five queries, with a low-weight parity obstruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2693",
+      "relationship": "Closed randomized query complexity of Keccak chi and inverse chi components by mask type. That prices evaluating a known component by querying input bits; here queries are chosen inputs to an unknown-mask oracle and the cost is identifying the mask."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4423",
+      "relationship": "Closed sensitivity, certificate and block-sensitivity classification of Keccak chi components. Local input-bit sensitivity of a known component, not mask identification from chosen-input answers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2509",
+      "relationship": "Closed partial-input completion counts and forced-bits frontier of EthLib Keccak chi. Completion of a partially known input, not separation of output masks by query answers."
+    }
+  ],
+  "research_direction": "Keccak chi component query complexity: exact mask-identification cost and parity obstruction for low-weight queries",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Answers are linear in the unknown mask, so separation is a kernel condition and counting masks against answer patterns forces five queries. The chi-specific content is the row parity identity: output parity equals the adjacent-pair sum, which vanishes on weight-at-most-one inputs, making the all-ones mask invisible to such queries, while an adjacent-pair query point has odd parity and completes an explicit optimal five-point set."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-mask-identification-query-exact-frontier.json",
+    "reproduce": "At pinned EthLib@212d502f root: flock state/lean.lock lake env lean --trust=0 -DwarningAsError=true on bundle imports plus namespace B_test wrapper plus artifact source; theorem ChiMaskQuery.result, no sorry/native_decide/bv_decide/decide, axioms exactly propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF7BfAEcfFAF7414236231a2701Df8c192311900A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Target selection after credited-ledger, bricks novelty-index and open/closed PR deduplication, statement design, Lean proof and submission text by the contributor's agent (Muse Spark, Meta AI)."
+  },
+  "limitations": "Row-level mask identification only: the unknown is a 5-bit output mask of one chi row, probed at chosen row inputs; no claim is made for full-layer 1600-bit masks, adaptive decision-tree strategies, or identifying an unknown input translation. The five-query lower bound is for a fixed query set; the parity obstruction applies to weight-at-most-one query points. The EthLib anchor is the a0 lane equation, not a full state-bit equivalence."
+}
