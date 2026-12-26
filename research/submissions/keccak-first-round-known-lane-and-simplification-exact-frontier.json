@@ -1,0 +1,44 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Target selection after credited-ledger, bricks novelty-index and open/closed PR deduplication, statement design, Lean proof and submission text by the contributor's agent (Muse Spark, Meta AI).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xF7BfAEcfFAF7414236231a2701Df8c192311900A"
+  },
+  "claim": "Selected theorem FirstRoundAnd.result, over the pinned EthLib declarations EthLib.Cryptography.Hash.Keccak.lambdaSupport and bitIndex (EthLib@212d502f). Model: the first Keccak round starts from a state whose first k lanes are unknown (message) bits and whose remaining bits are known constants. A chi AND gate at row position (x,y,z) has lambda-layer inputs at (x+1,y,z) and (x+2,y,z); it is nontrivial when both inputs actually depend on the unknown lanes, i.e. each input's lambdaSupport contains a bit in the first k lanes, so its AND term is not affine-trivial from a known input. Exact count of nontrivial first-round AND gates: 0 at k=0, 128 at k=1, 960 at k=2, and all 1600 at every k>=3; the count is monotone in k. Consequences: an 8-byte one-block message (one unknown lane, rest known padding/capacity) leaves exactly 128 nontrivial first-round AND gates, a 16-byte message exactly 960, and from a 24-byte message onward no first-round AND gate simplifies from known inputs: theta diffusion through the two neighbouring columns already makes every lambda bit feeding chi depend on the message.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-first-round-known-lane-and-simplification-exact-frontier.json",
+    "kind": "formal",
+    "reproduce": "At pinned EthLib@212d502f root: flock state/lean.lock lake env lean --trust=0 -DwarningAsError=true on bundle imports plus namespace B_test wrapper plus artifact source; theorem FirstRoundAnd.result, no sorry/native_decide/bv_decide, axioms exactly propext/Classical.choice/Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "This counts first-round chi AND gates that are nontrivial in the known-input sense: both lambda inputs depend on the unknown lanes. It is not a lower bound on total AND complexity under gate sharing or other circuit transformations, it does not classify partial-lane message lengths (only whole unknown lanes, plus the saturation consequence), and it says nothing about rounds after the first, where no input bit is known. Dependence of a lambda bit on the unknown lanes is via its pinned lambdaSupport, the exact set of input bits the linear layer XORs.",
+  "novelty": "Checked 2026-12-27, three gates. GitHub fresh search on keccak-proving: 'lambdaSupport AND gates known lanes' 0 results, 'first round AND simplification known input' 0, 'nontrivial AND gates unknown lanes keccak' 0, 'known lane chi AND trivial first round' 2 (both iota round-constant affine span, unrelated). Bricks novelty index: nearest cards are #3605/#3907 (chi-row support as union of three lambdaSupport sets) and #3182 (lambda-after-chi directional derivative), which describe dependency supports but do not count known-input-trivial AND gates or give a saturation threshold in unknown lanes. This submission prices first-round AND simplification itself, exactly, as a function of the number of unknown lanes, with the sharp threshold at three lanes.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Hash.Keccak.lambdaSupport and bitIndex (pinned EthLib@212d502f)",
+      "relationship": "Upstream defines lambdaSupport as the eleven input bits each lambda output bit reads and proves its cardinality; it does not intersect supports with known/unknown lane sets or count nontrivial chi AND gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3605",
+      "relationship": "Credited support description: a chi row's support is the union of three lambdaSupport sets. That is a dependency-set identity; here supports are intersected with the first k lanes to count exactly which first-round AND gates survive known-input simplification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3182",
+      "relationship": "Credited directional-derivative statement for lambda after chi. Different quantity: derivative constancy, not the known-lane AND simplification count or its three-lane saturation threshold."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "A lambda output bit at lane (X,Y) reads, through pi and theta, its own source lane (a,X) with a=(X+3Y) mod 5 and the full source columns a-1 and a+1. It therefore depends on the first k lanes iff min((a+4) mod 5, (a+1) mod 5, a+5X) < k. For k=1 this holds for exactly the source columns a in {1,4} plus lane 0; for k=2 iff a != 3; for k>=3 always, since one neighbouring column always starts within the first three lanes. Counting chi gate positions (x,y) whose two input lanes (x+1,y) and (x+2,y) both depend gives 2 and 15 lane positions at k=1,2, times 64 bit positions: 128 and 960; k>=3 gives all 25 positions, 1600 gates.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Keccak-f[1600] first-round circuit cost: exact known-input AND-gate simplification by unknown lanes",
+  "schema_version": 3,
+  "title": "Exact first-round Keccak AND simplification frontier: 0, 128, 960, then all 1600 gates nontrivial from three unknown lanes (formal)"
+}
